@@ -53,7 +53,13 @@
       ],
       "sanity": {
         "generator": "sbml",
-        "count": 3
+        "extra_species_counts": [
+          0,
+          0,
+          0,
+          205,
+          300
+        ]
       }
     }
   ],
@@ -88,7 +94,7 @@
       "-v"
     ],
     "parallelism": {
-      "threadCount": 2,
+      "threadCount": 11,
       "processCount": 1,
       "gpuCount": 0
     },
@@ -100,7 +106,7 @@
       "props",
       "model_path"
     ],
-    "log_pattern": "stop processing"
+    "log_pattern": "."
   },
   "llm_proxy": {
     "upstream": "http://127.0.0.1:18081/v1",

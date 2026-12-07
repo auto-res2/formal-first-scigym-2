@@ -80,7 +80,12 @@ def evaluate_model(instance: Annotated[str, Field(min_length=1)], answer_folder:
     submitted = Path(submission_folder, f"{instance}.xml").read_text(encoding="utf-8")
     error, failure = invalid_submission_error, None
     try:
-        error = float(evaluator(pred_sbml=SBML(submitted)).to_dict()["observe_smape"])
+        measured = float(evaluator(pred_sbml=SBML(submitted)).to_dict()["observe_smape"])
+        # 数でない値（NaN）は、どの比較も成り立たないので、こちらに入らない
+        if 0 <= measured <= 1:
+            error = measured
+        else:
+            failure = f"simulationTrajectoryError is not in [0, 1]: {measured!r}"
     except Exception as exception:
         failure = repr(exception)
     Path(score_folder, f"{instance}.json").write_text(json.dumps({"instance": instance, "simulationTrajectoryError": error,
