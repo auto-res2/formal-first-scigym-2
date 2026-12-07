@@ -106,7 +106,7 @@
       "props",
       "model_path"
     ],
-    "log_pattern": "."
+    "log_pattern": "stop processing"
   },
   "llm_proxy": {
     "upstream": "http://127.0.0.1:18081/v1",

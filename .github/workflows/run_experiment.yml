@@ -21,7 +21,7 @@ env:
 jobs:
   run:
     runs-on: ubicloud-standard-2
-    timeout-minutes: 1440
+    timeout-minutes: 2880
     steps:
       # 宣言が指定する commit を取り出せるように、履歴をすべて取る
       - uses: actions/checkout@v4
