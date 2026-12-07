@@ -6,8 +6,8 @@
     {
       "id": "L01",
       "group": "共通の補題",
-      "explanation": "対象の commit は 3b98e95f848db246c033cda2e1634cefafb9f9b4。",
-      "lean": "/-- 対象の commit。実験は、この commit の中身で実行する。 -/\ndef L01.value : String := \"3b98e95f848db246c033cda2e1634cefafb9f9b4\""
+      "explanation": "対象の commit は 4cd8e0c9427ee49ad77a63c1e0164b6317e96ec2。",
+      "lean": "/-- 対象の commit。実験は、この commit の中身で実行する。 -/\ndef L01.value : String := \"4cd8e0c9427ee49ad77a63c1e0164b6317e96ec2\""
     },
     {
       "id": "C02",
@@ -1353,7 +1353,7 @@
       "id": "R069",
       "parent": "C07",
       "group": "推論サーバー",
-      "explanation": "Lean に渡された推論サーバーがコンテキスト長を超える入力を切り詰めたリクエストの数は、0 である。",
+      "explanation": "Lean に渡された、推論サーバーがコンテキスト長に達して生成を打ち切ったレスポンスの数は、0 である。",
       "definitions": "",
       "proposition": "abbrev R069 (responseTruncatedFlags : List Bool) : Prop :=\n  ∀ truncated ∈ responseTruncatedFlags, truncated = false",
       "main": false,
@@ -2094,7 +2094,7 @@
       "id": "R118",
       "parent": "C09",
       "group": "LLM の出力",
-      "explanation": "Lean に渡された取り出しの出力は、空（取り出せなかったもの）か、レスポンスと読み込みの出力のデータの文だけから成る。",
+      "explanation": "Lean に渡された取り出しの出力は、空か、レスポンスと読み込みの出力のデータの文だけから成る。",
       "definitions": "",
       "proposition": "abbrev R118 (submissionCheck : SubmissionCheck) : Prop :=\n  submissionCheck.emptyCount + submissionCheck.fromResponseAndInputCount = submissionCheck.submissionCount",
       "main": false,
@@ -2106,7 +2106,7 @@
       "id": "R119",
       "parent": "C09",
       "group": "LLM の出力",
-      "explanation": "Lean に渡された取り出しの出力の数は、取り出せなかったものも含めて、宣言した数と一致する。",
+      "explanation": "Lean に渡された取り出しの出力の数は、空のものも含めて、宣言した数と一致する。",
       "definitions": "",
       "proposition": "abbrev R119 (declaredExtract : Extract) (submissionCheck : SubmissionCheck) : Prop :=\n  submissionCheck.submissionCount = declaredExtract.submissionCount",
       "main": false,
