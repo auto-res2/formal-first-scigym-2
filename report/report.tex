@@ -1,0 +1,64 @@
+\documentclass[9pt,a4paper]{ltjsarticle}
+\usepackage[top=12mm,bottom=12mm,left=14mm,right=14mm]{geometry}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=1.2em}
+% 各文の元になった claims の ID。スキーマ（claims.json、検証の結果を含む commit）の、その claim の行へリンクする
+\newcommand{\schemaurl}{https://github.com/auto-res2/formal-first-scigym-2/blob/d0d45c7/formal/claims.json}
+\newcommand{\cid}[2]{\textsuperscript{\textsf{\scriptsize[\href{\schemaurl\#L#2}{#1}]}}}
+\pagestyle{empty}
+\sloppy
+\renewcommand{\baselinestretch}{0.92}
+\begin{document}
+\begin{center}
+{\large\bfseries SciGym-small での Qwen3-0.6B の STE の平均：実験設定、結果、検証}\\[0.5mm]
+{\small auto-res2}
+\end{center}
+\vspace{-2mm}
+{\small
+この文書の文は、Lean で書いた claims の説明の文と、検証の結果から、機械的に作ったものである。文の前の番号は claims の ID で、スキーマの中のその claim へのリンクである。〔〕の中は、検証の結果である。
+
+\paragraph{入力}SciGym-small の各問題で、反応を除いたモデルを、自前の推論サーバーで動かす LLM（Qwen3-0.6B-Q8\_0）に 1 回だけ見せ、欠けている反応を答えさせ、公式の評価器で測った STE の平均が、論文（arXiv 2507.02083）の Table 1 の GPT-4.1-mini の値（0.6007）以下かを調べる
+
+\paragraph{実験設定}工程ごとの claims である。どの文も、共通の補題（L01）と、その工程の条件（R）が、すべて成り立つことを指す。
+\begin{itemize}
+\item \cid{L01}{7}共通の補題。R001、R002、R003、R004、R005、R006 が、すべて成り立つ。〔真〕
+\item \cid{C02}{13}計算環境 E を使用する（E = Ubuntu 24.04、カーネル 6.14.0-1017-azure、AMD Ryzen 9 7950X3D 16-Core Processor、論理 CPU 2、メモリ 8 GiB、1 台）。〔真〕
+\item \cid{C03}{19}コードと依存ライブラリ K を使用する（K = CPython 3.11.12、依存ライブラリ 132 個（SciGym は commit 88a7b93））。〔真〕
+\item \cid{C04}{25}データセット X をダウンロードする（X = HuggingFace の h4duan/scigym-sbml の small（revision dbb10c1）、チェックサムが 7e7e33afd953\ldots{} のファイル）。〔真〕
+\item \cid{C05}{31}データセット X を、関数 F で読み込む（F = \path{scigym_once.read_partial_model}（入力の \path{partial.xml} だけを読む。仕様 S は readPartialSpec））。〔値が取れない。真でない条件は R044〕
+\item \cid{C06}{37}モデル M をダウンロードする（M = HuggingFace の Qwen/Qwen3-0.6B-GGUF の Qwen3-0.6B-\path{Q8_0.gguf}（revision 23749fe）、チェックサムが 9465e63a22ad\ldots{} のファイル）。〔真〕
+\item \cid{C07}{43}推論サーバー V で、モデル M を動かす（V = \path{llama.cpp} b12977（計算のスレッド 2、コンテキスト長 8192、同時処理数 1、プロンプトのキャッシュは使わない））。〔偽。真でない条件は R065〕
+\item \cid{C08}{49}データ D から、関数 F でプロンプトを作り、LLM（モデル M、設定値 $\theta$）に送り、レスポンスを受け取る（F = \path{scigym_once.create_prompt} と \path{scigym_once.ask_model}（D = 読み込んだ \path{partial.xml}。M = Qwen3-0.6B-Q8\_0。$\theta$ = 出力トークン数の上限 4096、temperature 0.6、top\_k 20、top\_p 0.95、min\_p 0.0、repeat\_penalty 1.0、シード 0。仕様 S は createPromptSpec、askSpec））。〔真〕
+\item \cid{C09}{55}LLM のレスポンス R から、関数 F で、出力 O を取り出す（F = \path{scigym_once.extract_model}（O = 提出するモデル。取り出せなかった問題は、空の提出にする。仕様 S は extractSpec））。〔真〕
+\item \cid{C10}{61}予測値 P と正解 Y から、評価指標を、関数 F で計算する（F = \path{scigym_once.evaluate_model}（P = 提出したモデル。評価指標は STE。SciGym 公式の評価器。無効な提出の STE は 1。仕様 S は evaluateSpec））。〔真〕
+\item \cid{C11}{67}評価指標の値の集まり V を、関数 F で集計する（F = \path{scigym_once.mean_error}（137 件の単純平均。仕様 S は meanSpec））。〔真〕
+\item \cid{C12}{73}利用者が渡した文献 L を取得する（L = arXiv:2507.02083v2）。〔値が取れない。真でない条件は R152、R153、R156、R157〕
+\item \cid{C13}{79}文献 L の記載 C を参照する（C = Table 1 の、行 GPT-4.1-mini と列 STE の値 0.6007）。〔真〕
+\item \cid{C14}{3774}参照した記載 C を、用途 U に使う（U = 比べる数（メインの claim で、この研究の STE の平均と比べる）。X = 宣言したデータセット。無効な提出の採点は、文献（公式の扱い: partial のモデルで採点）と違い、STE の上限にするので、この研究の STE は、公式の扱いの値以上になる）。〔真〕
+\end{itemize}
+
+\paragraph{結果}実験は、1 回だけ実行した（\href{https://github.com/auto-res2/formal-first-scigym-2/actions/runs/47930920317}{実験の run}、\href{https://github.com/auto-res2/formal-first-scigym-2/actions/runs/47981314786}{検証の run}）。
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Lean に渡された STE の平均 & 1.0000 \\
+Lean に渡された、文献の記載の値 & 0.6007 \\
+Lean に渡された LLM の呼び出しの数（うち、失敗した呼び出しの数） & 137（0） \\
+Lean に渡された、推論サーバーがコンテキスト長に達して生成を打ち切ったレスポンスの数（状態が 200 のレスポンスの数） & 0（137） \\
+Lean に渡された、LLM のレスポンスから取り出した出力の数（うち、空のものの数） & 137（45） \\
+Lean に渡された、評価指標を計算できなかった出力の数（STE は 1 とした） & 137 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\cid{C01}{3806}C02、C03、C04、C05、C06、C07、C08、C09、C10、C11、C12、C13、C14 が、すべて成り立つ。Lean に渡された STE の平均は、C13 で参照した記載（0.6007）以下である。〔値が取れない。真でない条件は C05、C07、C12〕
+
+\paragraph{検証}claims は 175 個で、公理（AIRAS の仕組み） 46、真 110、LLM as a judge の判定で、真 6、値が取れない 8、偽 2、公理（検証不能） 3 である。値が取れない条件は、R044、R152、R153、R156、R157 である（取れなかった値は agentLogCheck、userArxivIds。agent のログのブランチが無い）。真でない条件は、次のとおりである。
+\begin{itemize}
+\item \cid{R065}{1682}Lean に渡された推論サーバーの最大メモリ使用量は、宣言した上限以下である。〔偽。Lean に渡された値: 推論サーバーのプロセスの終了時に OS が報告した、最大のメモリ使用量（MiB、切り上げ）は 7101、宣言の memoryUsageLimitMebibytes は 4096〕
+\end{itemize}
+}
+\end{document}
